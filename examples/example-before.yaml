@@ -1,0 +1,36 @@
+pipeline:
+  stages:
+    - stage:
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: AIVerifyNG
+                  name: AI Verify
+                  identifier: AIVerifyNG_1
+                  spec:
+                    dataCollectionWindow: 5m
+                    sensitivity: HIGH
+                    timeout: 50m
+                    failOnNoAnalysis: false
+                    healthSourceRefs:
+                      - promreqquedepth
+                      - promactiveinflightrequests
+                      - promhttp5xxerrors
+                      - promp99latency
+                    dataCollectionInfrastructure:
+                      type: KubernetesDirect
+                      spec:
+                        connectorRef: onboard_to_cv_k8s
+                        namespace: onboard-to-cv-ai-rollback
+                        resources:
+                          limits:
+                            cpu: 250m
+                            memory: 256Mi
+                  timeout: 50m
+                  failureStrategies:
+                    - onFailure:
+                        errors:
+                          - AllErrors
+                        action:
+                          type: MarkAsFailure

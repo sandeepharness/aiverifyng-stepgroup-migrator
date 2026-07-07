@@ -1,0 +1,40 @@
+pipeline:
+  stages:
+    - stage:
+        spec:
+          execution:
+            steps:
+              - stepGroup:
+                  name: AI Verify
+                  identifier: AIVerifyNG_1_Group
+                  steps:
+                    - step:
+                        type: AIVerifyNG
+                        name: AI Verify
+                        identifier: AIVerifyNG_1
+                        spec:
+                          dataCollectionWindow: 5m
+                          sensitivity: HIGH
+                          timeout: 50m
+                          failOnNoAnalysis: false
+                          healthSources:
+                            - healthSourceRef: promreqquedepth
+                            - healthSourceRef: promactiveinflightrequests
+                            - healthSourceRef: promhttp5xxerrors
+                            - healthSourceRef: promp99latency
+                          resources:
+                            limits:
+                              cpu: 250m
+                              memory: 256Mi
+                        timeout: 50m
+                        failureStrategies:
+                          - onFailure:
+                              errors:
+                                - AllErrors
+                              action:
+                                type: MarkAsFailure
+                  stepGroupInfra:
+                    type: KubernetesDirect
+                    spec:
+                      connectorRef: onboard_to_cv_k8s
+                      namespace: onboard-to-cv-ai-rollback
